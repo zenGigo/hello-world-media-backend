@@ -98,3 +98,4 @@ Purani database (jisme `logo_url` column nahi hai) par pehle ye chalao, phir `se
 npx wrangler d1 execute helloworldmediadb --remote --file=./migrations/0003_logo.sql
 npx wrangler d1 execute helloworldmediadb --remote --file=./seed.sql
 ```
+
