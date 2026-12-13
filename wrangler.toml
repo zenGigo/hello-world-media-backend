@@ -1,0 +1,19 @@
+# Hello World Media — Backend (Cloudflare Worker + D1, free tier)
+# API /api/* par hai. Admin Panel frontend ke admin.html me hai.
+# Deploy se pehle: npx wrangler d1 create helloworldmediadb
+# database_id live D1 helloworldmediadb ka hai (2026-12-14 set kiya).
+
+name = "helloworldmediabackend"
+compatibility_date = "2025-07-18"
+main = "src/index.js"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "helloworldmediadb"
+database_id = "ae822bd6-089b-4f76-846c-9340d0198231"
+
+# Admin password is file me kabhi mat likho. Secret se set karo:
+#   npx wrangler secret put ADMIN_PASSWORD
+# Local test ke liye .dev.vars file banao (.dev.vars.example dekho).
+# Pehle login ke baad Admin me password badal sakte ho — phir wo D1 me
+# hash bankar save hota hai, secret sirf token sign karne ke kaam aata hai.
