@@ -99,3 +99,4 @@ npx wrangler d1 execute helloworldmediadb --remote --file=./migrations/0003_logo
 npx wrangler d1 execute helloworldmediadb --remote --file=./seed.sql
 ```
 
+
