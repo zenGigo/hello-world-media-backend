@@ -28,22 +28,29 @@ function b64urlDecode(str) {
   return atob(str.replace(/-/g, '+').replace(/_/g, '/'));
 }
 
+async function tokenKey(env) {
+  // Secret ho to wahi key; na ho to stored password hash key banta hai,
+  // taaki sirf D1 hash se bhi Admin login chal sake.
+  return env.ADMIN_PASSWORD || (await getStoredHash(env)) || '';
+}
+
 export async function makeToken(env) {
   const exp = String(Date.now() + 12 * 60 * 60 * 1000);
-  const sig = await hmacHex(env.ADMIN_PASSWORD || '', exp);
+  const sig = await hmacHex(await tokenKey(env), exp);
   return `${b64urlEncode(exp)}.${sig}`;
 }
 
 export async function checkToken(env, request) {
   const header = request.headers.get('authorization') || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!token || !env.ADMIN_PASSWORD) return false;
+  const key = await tokenKey(env);
+  if (!token || !key) return false;
   const [expB64, sig] = token.split('.');
   if (!expB64 || !sig) return false;
   let exp;
   try { exp = b64urlDecode(expB64); } catch { return false; }
   if (!/^\d+$/.test(exp) || Number(exp) < Date.now()) return false;
-  const expect = await hmacHex(env.ADMIN_PASSWORD, exp);
+  const expect = await hmacHex(key, exp);
   if (sig.length !== expect.length) return false;
   let diff = 0;
   for (let i = 0; i < sig.length; i++) diff |= sig.charCodeAt(i) ^ expect.charCodeAt(i);
